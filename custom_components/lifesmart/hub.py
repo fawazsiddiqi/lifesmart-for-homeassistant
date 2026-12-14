@@ -235,10 +235,9 @@ class LifeSmartHub:
             )
 
             # 创建连接任务
-            # 后台任务：永不结束的连接循环不能阻塞 HA 启动完成
             self._local_task = self.hass.async_create_background_task(
                 self.client.async_connect(self._local_update_callback),
-                "lifesmart_local_connect",
+                "lifesmart_local_tcp",
             )
 
             # 获取设备列表
