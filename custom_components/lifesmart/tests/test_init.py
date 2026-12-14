@@ -213,6 +213,7 @@ class TestIntegrationLifecycle:
                             "sensor",
                             "switch",
                             "remote",
+                            "lock",
                         }
                         mock_forward.assert_called_once()
                         call_args = mock_forward.call_args[0]
@@ -526,6 +527,7 @@ class TestPlatformLoading:
                             "sensor",
                             "switch",
                             "remote",
+                            "lock",
                         }
                         assert (
                             set(platforms) == expected_platforms
@@ -625,6 +627,7 @@ class TestPlatformLoading:
                     "sensor",
                     "switch",
                     "remote",
+                    "lock",
                 }
                 assert set(platforms) == expected_platforms, "应该卸载所有平台"
 
