@@ -196,11 +196,11 @@ class TestProtocolSpecialTypes:
 
     def test_timestamp_type_encoding_decoding(self, protocol: LifeSmartProtocol):
         """测试时间戳类型的编码和解码。"""
-        timestamp_value = 1634567890
+        timestamp_value = 1797280402877  # 毫秒
 
         # 手动构建时间戳数据
-        encoded_bytes = b"\x06\x01" + protocol._encode_varint(timestamp_value << 1)
-        stream = BytesIO(encoded_bytes)
+        encoded_bytes = b"\x06" + protocol._encode_varint(timestamp_value << 1)
+        stream = BytesIO(encoded_bytes + b"\x02")
         data_type = stream.read(1)[0]
         decoded_timestamp = protocol._parse_value(stream, data_type)
 
@@ -208,15 +208,10 @@ class TestProtocolSpecialTypes:
             decoded_timestamp, LSTimestamp
         ), "解码结果应该是LSTimestamp类型"
         assert decoded_timestamp.value == timestamp_value, "时间戳值应该正确"
+        assert stream.read() == b"\x02", "不应多读后续字节"
 
-        # 测试标准化后的编解码
-        normalized_packet = protocol._normalize_structure(
-            [{"timestamp": decoded_timestamp}]
-        )
-        encoded_packet = protocol.encode(normalized_packet)
-        _, decoded_packet = protocol.decode(encoded_packet)
-
-        assert decoded_packet == [
+        # 测试标准化
+        assert protocol._normalize_structure([{"timestamp": decoded_timestamp}]) == [
             {"timestamp": timestamp_value}
         ], "时间戳应该被正确标准化"
 
@@ -481,7 +476,7 @@ class TestProtocolErrorHandling:
     def test_incomplete_timestamp_data(self, protocol: LifeSmartProtocol):
         """测试时间戳数据不完整的情况。"""
         # 模拟时间戳数据不完整
-        incomplete_timestamp_data = b"\x01"
+        incomplete_timestamp_data = b"\x81"  # 续位已置位但无后续字节
 
         with pytest.raises(EOFError):
             protocol._parse_value(

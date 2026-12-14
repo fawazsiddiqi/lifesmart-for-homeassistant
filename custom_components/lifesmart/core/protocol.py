@@ -239,11 +239,10 @@ class LifeSmartProtocol:
                     raise EOFError("Float 数据不完整")
                 return struct.unpack(">d", raw_bytes)[0]
 
-            elif data_type == 0x06:  # 时间戳类型处理
-                index = stream.read(1)[0]
+            elif data_type == 0x06:  # 毫秒时间戳：单个 ZigZag varint，没有 index 字节
                 zz = self._decode_varint(stream)
                 value = (zz >> 1) ^ -(zz & 1)
-                return LSTimestamp(index=index, value=value, raw_data=b"")
+                return LSTimestamp(index=0, value=value, raw_data=b"")
 
             elif data_type == 0x11:  # String or Bytes
                 length = self._decode_varint(stream)
