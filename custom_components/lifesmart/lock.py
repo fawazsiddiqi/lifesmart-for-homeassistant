@@ -153,7 +153,9 @@ class LifeSmartLock(LifeSmartEntity, LockEntity):
     @callback
     def _handle_global_refresh(self) -> None:
         """Handle global data refresh to sync state."""
-        devices = self.hass.data.get(DOMAIN, {}).get(self._entry_id, {}).get("devices", [])
+        devices = (
+            self.hass.data.get(DOMAIN, {}).get(self._entry_id, {}).get("devices", [])
+        )
         current = next((d for d in devices if d[DEVICE_ID_KEY] == self.me), None)
         if current and STATE_KEY in current.get(DEVICE_DATA_KEY, {}):
             self._raw_device = current

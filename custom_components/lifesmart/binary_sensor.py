@@ -418,9 +418,27 @@ class LifeSmartBinarySensor(LifeSmartEntity, BinarySensorEntity):
 # EVTBELL: type%2==1 表示有门铃消息; ALM 按位: bit1 劫持, bit2 防撬, bit8 入侵
 LOCK_EVENT_SENSORS = (
     ("EVTBELL", "doorbell", "Doorbell", None, lambda d: d.get("type", 0) & 0x01 == 1),
-    ("ALM", "duress", "Duress Alarm", BinarySensorDeviceClass.OPENING, lambda d: bool(d.get("val", 0) & 1 << 1)),
-    ("ALM", "tamper", "Tamper Alarm", BinarySensorDeviceClass.OPENING, lambda d: bool(d.get("val", 0) & 1 << 2)),
-    ("ALM", "intrusion", "Intrusion Alarm", BinarySensorDeviceClass.OPENING, lambda d: bool(d.get("val", 0) & 1 << 8)),
+    (
+        "ALM",
+        "duress",
+        "Duress Alarm",
+        BinarySensorDeviceClass.OPENING,
+        lambda d: bool(d.get("val", 0) & 1 << 1),
+    ),
+    (
+        "ALM",
+        "tamper",
+        "Tamper Alarm",
+        BinarySensorDeviceClass.OPENING,
+        lambda d: bool(d.get("val", 0) & 1 << 2),
+    ),
+    (
+        "ALM",
+        "intrusion",
+        "Intrusion Alarm",
+        BinarySensorDeviceClass.OPENING,
+        lambda d: bool(d.get("val", 0) & 1 << 8),
+    ),
 )
 # 门铃只上报按下，不上报松开；短暂置位后自动复位，以便 HomeKit 识别每次按铃
 DOORBELL_PULSE_SECONDS = 5
@@ -431,7 +449,9 @@ class LifeSmartLockEventSensor(LifeSmartEntity, BinarySensorEntity):
 
     _attr_has_entity_name = False
 
-    def __init__(self, raw_device, client, source_key, suffix, name, device_class, triggered):
+    def __init__(
+        self, raw_device, client, source_key, suffix, name, device_class, triggered
+    ):
         """Initialize the lock event sensor."""
         super().__init__(raw_device, client)
         self._source_key = source_key
@@ -466,7 +486,9 @@ class LifeSmartLockEventSensor(LifeSmartEntity, BinarySensorEntity):
     async def async_added_to_hass(self) -> None:
         """Listen to the source IO's real-time updates."""
         self.async_on_remove(
-            async_dispatcher_connect(self.hass, self._source_signal, self._handle_update)
+            async_dispatcher_connect(
+                self.hass, self._source_signal, self._handle_update
+            )
         )
         self.async_on_remove(self._cancel_reset)
 
