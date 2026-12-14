@@ -10,10 +10,10 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    CONCENTRATION_PARTS_PER_MILLION,
-    CONCENTRATION_MICROGRAMS_PER_CUBIC_METER,
     LIGHT_LUX,
     PERCENTAGE,
+    UnitOfDensity,
+    UnitOfRatio,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
@@ -269,17 +269,17 @@ class LifeSmartSensor(LifeSmartEntity, SensorEntity):
         if self.device_class == SensorDeviceClass.ENERGY:
             return UnitOfEnergy.KILO_WATT_HOUR
         if self.device_class == SensorDeviceClass.PM25:
-            return CONCENTRATION_MICROGRAMS_PER_CUBIC_METER
+            return UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
         if self.device_class == SensorDeviceClass.CO2:
-            return CONCENTRATION_PARTS_PER_MILLION
+            return UnitOfRatio.PARTS_PER_MILLION
         if self.device_class == SensorDeviceClass.VOLATILE_ORGANIC_COMPOUNDS:
-            return CONCENTRATION_MICROGRAMS_PER_CUBIC_METER
+            return UnitOfDensity.MICROGRAMS_PER_CUBIC_METER
         if self.device_class == SOUND_PRESSURE_DEVICE_CLASS:
             return UnitOfSoundPressure.DECIBEL
 
         # 燃气浓度单位
         if device_type in GAS_SENSOR_TYPES and sub_key == "P1":
-            return CONCENTRATION_PARTS_PER_MILLION  # 一般为甲烷等气体
+            return UnitOfRatio.PARTS_PER_MILLION  # 一般为甲烷等气体
 
         return None
 
@@ -427,8 +427,8 @@ class LifeSmartSensor(LifeSmartEntity, SensorEntity):
             name=self._device_name,
             manufacturer=MANUFACTURER,
             model=self.devtype,
-            sw_version=self._raw_device.get(DEVICE_VERSION_KEY, "unknown"),
-            via_device=(DOMAIN, self.agt),
+            sw_version=str(self._raw_device.get(DEVICE_VERSION_KEY, "unknown")),
+            via_device_id=self._hub_device_id,
         )
 
     async def async_added_to_hass(self) -> None:

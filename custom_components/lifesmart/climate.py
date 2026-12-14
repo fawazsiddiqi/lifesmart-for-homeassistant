@@ -138,8 +138,8 @@ class LifeSmartBaseClimate(LifeSmartEntity, ClimateEntity):
             name=self._device_name,
             manufacturer=MANUFACTURER,
             model=self.devtype,
-            sw_version=self._raw_device.get(DEVICE_VERSION_KEY, "unknown"),
-            via_device=(DOMAIN, self.agt),  # 声明其通过哪个网关设备接入
+            sw_version=str(self._raw_device.get(DEVICE_VERSION_KEY, "unknown")),
+            via_device_id=self._hub_device_id,  # 声明其通过哪个网关设备接入
         )
 
     async def async_added_to_hass(self) -> None:

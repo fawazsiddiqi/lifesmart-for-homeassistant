@@ -19,11 +19,11 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    CONCENTRATION_PARTS_PER_MILLION,
     LIGHT_LUX,
     PERCENTAGE,
     STATE_UNAVAILABLE,
     STATE_UNKNOWN,
+    UnitOfRatio,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
@@ -181,8 +181,7 @@ class TestSensorEntity:
                 "P3",
                 "P3",
                 SensorDeviceClass.CO2,
-                CONCENTRATION_PARTS_PER_MILLION,
-                SensorStateClass.MEASUREMENT,
+                            SensorStateClass.MEASUREMENT,
                 800,
             ),
         ],

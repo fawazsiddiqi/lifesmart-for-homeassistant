@@ -162,8 +162,8 @@ class LifeSmartBaseCover(LifeSmartEntity, CoverEntity):
             name=self._device_name,
             manufacturer=MANUFACTURER,
             model=self.devtype,
-            sw_version=self._raw_device.get(DEVICE_VERSION_KEY, "unknown"),
-            via_device=(DOMAIN, self.agt),
+            sw_version=str(self._raw_device.get(DEVICE_VERSION_KEY, "unknown")),
+            via_device_id=self._hub_device_id,
         )
 
     async def async_added_to_hass(self) -> None:

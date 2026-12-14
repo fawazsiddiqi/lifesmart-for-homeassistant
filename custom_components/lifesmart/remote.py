@@ -12,6 +12,7 @@ from typing import Any
 from homeassistant.components.remote import RemoteEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DOMAIN
@@ -136,13 +137,22 @@ class LifeSmartRemoteEntity(RemoteEntity):
     @property
     def device_info(self) -> dict[str, Any]:
         """返回设备信息。"""
-        return {
+        info = {
             "identifiers": {(DOMAIN, self._attr_unique_id)},
             "name": self._attr_name,
             "manufacturer": "LifeSmart",
             "model": f"{self._brand} {self._category} Remote",
-            "via_device": (DOMAIN, self._hub_id),
         }
+        hub = (
+            dr.async_get(self.hass).async_get_device_by_identifier(
+                (DOMAIN, self._hub_id), self.platform.config_entry.entry_id
+            )
+            if self.hass and self.platform.config_entry
+            else None
+        )
+        if hub:
+            info["via_device_id"] = hub.id
+        return info
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """打开遥控器（虚拟操作）。"""

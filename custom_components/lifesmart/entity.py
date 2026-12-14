@@ -9,9 +9,10 @@ import logging
 from typing import Any
 
 from homeassistant.exceptions import PlatformNotReady, HomeAssistantError
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity import Entity
 
-from .const import DEVICE_ID_KEY, DEVICE_NAME_KEY, DEVICE_TYPE_KEY, HUB_ID_KEY
+from .const import DOMAIN, DEVICE_ID_KEY, DEVICE_NAME_KEY, DEVICE_TYPE_KEY, HUB_ID_KEY
 from .core.client_base import LifeSmartClientBase
 
 _LOGGER = logging.getLogger(__name__)
@@ -91,6 +92,16 @@ class LifeSmartEntity(Entity):
             中枢 ID
         """
         return self._agt
+
+    @property
+    def _hub_device_id(self) -> str | None:
+        """Device-registry id of this entity's hub, for DeviceInfo.via_device_id."""
+        if self.hass is None or self.platform.config_entry is None:
+            return None
+        hub = dr.async_get(self.hass).async_get_device_by_identifier(
+            (DOMAIN, self._agt), self.platform.config_entry.entry_id
+        )
+        return hub.id if hub else None
 
     @property
     def me(self) -> str:
