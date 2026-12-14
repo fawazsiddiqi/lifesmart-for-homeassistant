@@ -167,14 +167,23 @@ class LifeSmartLock(LifeSmartEntity, LockEntity):
                 f"{self._name} has no unlock automation linked on the hub"
             )
         _LOGGER.info("Unlocking %s via hub AI %s", self._name, self._unlock_ai)
-        await self._client.async_set_scene(self.agt, self._unlock_ai)
-        # 实际状态以门锁上报的 EVTLO 为准
+        # Enter "unlocking" and arm the timeout before sending, so a failed or hung
+        # send still ends with a state change: HomeKit resets its target state only
+        # when the HA state changes, otherwise Apple Home sits on "Unlocking…".
         self._attr_is_unlocking = True
         self.async_write_ha_state()
         self._clear_unlock_timeout()
         self._cancel_unlock_timeout = async_call_later(
             self.hass, UNLOCK_TIMEOUT_SECONDS, self._unlock_timed_out
         )
+        try:
+            await self._client.async_set_scene(self.agt, self._unlock_ai)
+        except Exception:
+            self._clear_unlock_timeout()
+            self._attr_is_unlocking = False
+            self.async_write_ha_state()
+            raise
+        # 实际状态以门锁上报的 EVTLO 为准
 
     async def async_lock(self, **kwargs: Any) -> None:
         """The C200 relocks itself; there is no remote lock command."""
