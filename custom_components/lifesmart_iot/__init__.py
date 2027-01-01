@@ -27,6 +27,7 @@ from .core.const import (
 from .core.helpers import get_supported_platforms
 from .core.hub import LifeSmartConfigEntry, LifeSmartHub
 from .core.log_redaction import get_logger
+from .hub_unlock_lock import unlock_ai
 from .services import async_setup_services
 
 _LOGGER = get_logger(__name__)
@@ -142,6 +143,10 @@ async def async_setup_entry(
         options=config_entry.options,
         discovered_ir_remotes=hub.discovered_ir_remotes,
     )
+    if Platform.LOCK not in hub.platforms and any(
+        unlock_ai(device) for device, _ in hub.resolved_devices
+    ):
+        hub.platforms.append(Platform.LOCK)
     # 防区不是设备表里的设备，只按通道决定是否装载
     if hub.connection_type == CONN_TYPE_LOCAL_WEB:
         hub.platforms.append(Platform.ALARM_CONTROL_PANEL)

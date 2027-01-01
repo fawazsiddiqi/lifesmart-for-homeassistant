@@ -25,6 +25,7 @@ from .core.data.processors.io_processors import process_io_attributes
 from .core.hub import LifeSmartConfigEntry
 from .core.platform.platform_detection import get_device_platform_mapping
 from .entity import LifeSmartDeviceEntity, LifeSmartEntityDescription, LifeSmartIO
+from .hub_unlock_lock import build_event_sensors
 
 PARALLEL_UPDATES = 0
 
@@ -98,7 +99,7 @@ async def async_setup_entry(
                     build_binary_sensor_description(io_key, bs_configs[io_key]),
                 )
             )
-    async_add_entities(binary_sensors)
+    async_add_entities([*binary_sensors, *build_event_sensors(config_entry)])
 
 
 class LifeSmartBinarySensor(LifeSmartDeviceEntity, BinarySensorEntity):

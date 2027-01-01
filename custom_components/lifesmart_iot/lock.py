@@ -33,6 +33,7 @@ from .entity import (
     LifeSmartIO,
     build_command,
 )
+from .hub_unlock_lock import build_locks
 
 PARALLEL_UPDATES = 0
 
@@ -88,7 +89,7 @@ async def async_setup_entry(
                     build_lock_description(io_key, lock_configs[io_key]),
                 )
             )
-    async_add_entities(locks)
+    async_add_entities([*locks, *build_locks(config_entry)])
 
 
 class LifeSmartLock(LifeSmartDeviceEntity, LockEntity):
