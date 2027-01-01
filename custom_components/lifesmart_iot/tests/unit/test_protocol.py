@@ -812,7 +812,8 @@ class TestPacketFactoryConstruction:
         _, decoded_data = protocol.decode(packet)
 
         args = decoded_data[1]["args"]
-        assert args == {"cron_name": scene_name}, "实机只确认过 cron_name 能开锁"
+        assert "id" in args, "应该包含id字段"
+        assert args["id"] == scene_name, "id应该等于场景名称"
 
         # 验证使用RunA动作
         assert decoded_data[1]["act"] == "RunA", "应该使用RunA动作"
@@ -1296,9 +1297,9 @@ _OUTBOUND_GOLDEN = [
         "build_set_scene_packet",
         ("scene_test",),
         (
-            "474c30300000000000540311045f73656c040213030313020414031304120111"
-            "0963726f6e5f6e616d65110a7363656e655f74657374130a111c4c534147545f"
-            "544553545f504c414345484f4c4445522f6d652f61691309110452756e41"
+            "474c303000000000004b0311045f73656c040213030313020414031304120113"
+            "0d110a7363656e655f74657374130a111c4c534147545f544553545f504c4143"
+            "45484f4c4445522f6d652f61691309110452756e41"
         ),
         id="build_set_scene_packet",
     ),

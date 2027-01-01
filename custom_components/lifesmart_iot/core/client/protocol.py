@@ -596,8 +596,7 @@ class LifeSmartPacketFactory:
 
     def build_set_scene_packet(self, scene_id: str) -> bytes:
         """构建运行场景（通过RunA执行AI场景）的指令包。"""
-        # Fork: real hubs are only confirmed to open a door with cron_name, not id
-        args = {"cron_name": scene_id}
+        args = {"id": scene_id}
         return self._build_packet(args, act="RunA", node_suffix="/ai")
 
     def build_send_code_packet(self, devid: str, data: list | bytes) -> bytes:

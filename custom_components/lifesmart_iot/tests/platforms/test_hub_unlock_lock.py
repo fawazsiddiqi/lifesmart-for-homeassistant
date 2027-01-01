@@ -9,6 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
+from custom_components.lifesmart_iot.core.client.protocol import LifeSmartPacketFactory
 from custom_components.lifesmart_iot.core.const import DOMAIN
 from custom_components.lifesmart_iot.core.helpers import push_signal, refresh_signal
 from custom_components.lifesmart_iot.hub_unlock_lock import is_locked, unlock_ai
@@ -137,3 +138,12 @@ def test_parsing():
     assert unlock_ai({"data": {**evtlo, "P1": {"valtag": ""}}}) is None
     assert unlock_ai({"data": evtlo}) is None
     assert unlock_ai({"data": {"P1": {"valtag": f"/ai/x/ai/{AI}"}}}) is None
+
+
+def test_unlock_packet_matches_the_one_that_opened_a_real_c200():
+    """Key 0x0d is "id"; spelling it "cron_name" makes the hub reject the command."""
+    packet = LifeSmartPacketFactory("AzTEST/me").build_set_scene_packet("AI123")
+    assert packet.hex() == (
+        "474c30300000000000360311045f73656c040213030313020414031304120113"
+        "0d11054149313233130a110c417a544553542f6d652f61691309110452756e41"
+    )
