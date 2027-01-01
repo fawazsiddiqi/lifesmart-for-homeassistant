@@ -1,5 +1,87 @@
 # Changelog
 
+## v2027.01.2
+
+HACS catalog review compliance release.
+
+Breaking changes:
+- **Integration domain renamed from `lifesmart` to `lifesmart_iot`** (`custom_components/lifesmart_iot/`) to avoid conflicting with an existing HACS integration (`iKaew/hass-lifesmart-addon`).
+  - Migration steps: (1) upgrade to `v2027.01.2` and restart Home Assistant; (2) remove the old `lifesmart` entry and add **LifeSmart IoT** (`lifesmart_iot`) again; (3) update automation/script calls from `lifesmart.*` to `lifesmart_iot.*`.
+- **40 sensitive actions now require Home Assistant administrator privileges** via `async_register_admin_service`, including door lock/keypad credential, security area, hub management, ZigBee, raw command, AI/favorite mutation, and IR remote mutation actions (`query_keypad_users`, `operate_keypad_user`, `get_door_lock_users`, `unlock_door`, `set_door_lock_temp_password`, `control_door_lock_v3`, `control_door_lock_swifte`, `zigbee_*`, `ep_cmd`, `ep_set_var`, `add_gateway`, `add_device`, `remove_device`, `add_smart_device`, `add_idev`, etc.).
+- **Plaintext credential fields stripped from service responses**: `query_keypad_users`, `operate_keypad_user`, `get_door_lock_users`, `set_door_lock_temp_password`, `control_door_lock_v3`, `control_door_lock_swifte`, and `zigbee_door_lock_command` recursively remove plaintext keys/PINs/passwords/tokens before returning.
+- **Removed support for `V_HG_L`, `V_HG_XX`, and `LSSSMINIV1`.** These models appear only in the specification appendix and have no official IO table. If you upgrade from `v2027.01.1` (or an earlier `v2027.01.2` build), their entities may remain as unavailable orphans; delete them manually in the entity registry.
+- **`SL_P` / `SL_JEMA` `P1` configuration fields are now read-only.** Work mode, switch action, auto-off 1–3, and auto-off delay are diagnostic `sensor` entities instead of writable `select`, `switch`, and `number` entities, because the official specification leaves the command column empty. Update any automation that wrote to the old entities. The previous writable `select`, `switch`, and `number` entities may remain as unavailable orphans in the entity registry after upgrading from an earlier `v2027.01.2` build and can be deleted manually.
+- **`OD_MFRESH_M8088` `RM` mode is now a read-only enum `sensor`** instead of a `select`, for the same reason. The previous `select` entity may remain as an unavailable orphan in the entity registry after upgrading from an earlier `v2027.01.2` build and can be deleted manually.
+
+Security fixes:
+- Cloud setup, reauthentication, reconfigure, and options forms now use `password_selector()` for `appkey`, `apptoken`, and `usertoken` with zero visible prefill. Leaving `appkey` or `apptoken` blank during reauth/reconfigure retains the stored value without displaying it.
+- `appkey` is now redacted in debug logs.
+
+Other changes:
+- Fixed the README version badge to read `custom_components/lifesmart_iot/manifest.json`.
+- Supported model counts: 162 documented device models (125 static plus 37 SUBLIME CoTP).
+
+## v2027.01.1
+
+First formal monthly CalVer release (`vYYYY.MM.N`; pre-release candidates use `vYYYY.MM.DD-rc.N`). Back up Home Assistant before upgrading from `v2026.05.4`. If you need Home Assistant older than `2026.8.0`, stay on `v2026.05.4`.
+
+Breaking changes:
+- Home Assistant `2026.8.0` or later and Python `3.14` or later are required.
+- 61 of the 62 actions now require `config_entry_id`. The only exception is `press_switch`, which targets a switch entity.
+- Failed actions raise an error instead of only writing a log line.
+- Some entities are removed or replaced compared to `v2026.05.4` (for example, `SL_P_V2` is now one cover and `SL_SC_BB_V2` buttons are event entities).
+- Entities no longer carry the `agt`, `me`, and `devtype` attributes.
+- Color temperature is no longer reversed on `SL_LI_WW`, `SL_SW_WW`, and `SL_LI_IR`. Re-save affected automations and scenes.
+- The two "include in Scenes" options are removed.
+
+Release scope:
+- Device Specification v2.33: 165 documented device models — 128 static models (119 across 10 category modules + 9 unsplit) plus 37 SUBLIME CoTP (`V_COTP`) official `modelKey` devices under `SL_COLW`, dynamic ZigBee recognition, and `V_SI` gateway status indicator (per DEFED Local Web PDF §2.5 p.15-16).
+- Cloud OpenAPI v1.40 full update: Middle East (`MIDEAST`) region (API and WebSocket endpoints), cloud and local Web `EpSetAttrs` / `EpGetAttrs` (`attrMetas`), `EpCmd` optional `needDetailed=1` response, cloud-only `EpSetVar`, and cloud-only read-only `EpConfigAgt` (strictly 9 allowlisted query actions; responses redacted in logs).
+- Three connection types (Cloud OpenAPI + WS, Local TCP `8888`, Local Web HTTP `8008` + TCP `8083` push) and 15 platforms.
+- 62 actions (5 all three channels, 10 cloud-only, 16 cloud and Local Web, 31 Local Web-only).
+- Automatic IR remote discovery and stateful A/C climate entities, plus dual-version `native_*` climate temperature API support (no HA `2027.11` deprecation warnings).
+- Restored the original official LifeSmart brand assets (`icon.png`, `icon@2x.png`, `logo.png`, `logo@2x.png`) from `home-assistant/brands`.
+- 7 Home Assistant UI languages (`en`, `zh-Hans`, `ja`, `ko`, `ru`, `ar`, `th`), matching 7-language documentation and animated diagrams.
+- Renamed HACS display name in `hacs.json` to `LifeSmart IoT` for `hacs/default` compliance (kept `homeassistant: "2026.8.0"`, no `country` restriction, source-archive mode with no custom release asset).
+- Hardened reconnect backoff, recovery full sync, per-entry `agt+me` isolation, and log/diagnostic redaction.
+- Fixed legacy URL region parsing so `api.mideast.ilifesmart.com` is not misclassified (only `mideast.api.ilifesmart.com` maps to `mideast`).
+- Updated `.github/workflows/release.yml` tag validation to accept `vYYYY.MM.N` and `vYYYY.MM.DD-rc.N`.
+
+Validation notes:
+- Gate 2 CI run `52811820770` (and Gate 3 release prep CI): `14,731 passed, 0 failed` on both Home Assistant `2026.8.0` and `2026.10.4` with Python `3.14`; Flake8 0 errors; HassFest passed with 0 `[WARNING] [BRAND_IMAGES]`; HACS validation passed `10/10`.
+- Production hardware verification remains one hub and one `SL_LK_YL_V1` door lock; appendix-only codes without official IO tables (`SL_SC_CV`, `LSSSMINIV1`, `V_HG_L`, `V_HG_XX`) remain known unverified gaps.
+- No custom release asset is uploaded; HACS installs from the GitHub source archive.
+
+## v2026.12.25-rc.1 - Gen2 release candidate
+
+This is a pre-release with breaking changes. Back up Home Assistant before you upgrade. If you need a stable version, stay on `v2026.05.4`.
+
+Breaking changes:
+- Home Assistant `2026.8.0` or later and Python `3.14` or later are required.
+- 59 of the 60 actions now require `config_entry_id`. The only exception is `press_switch`, which targets a switch entity.
+- Failed actions raise an error instead of only writing a log line.
+- Some entities are removed or replaced. For example, `SL_P_V2` is now one cover, and `SL_SC_BB_V2` buttons are event entities. See the release notes for the list.
+- Entities no longer carry the `agt`, `me` and `devtype` attributes.
+- Color temperature is no longer reversed on `SL_LI_WW`, `SL_SW_WW` and `SL_LI_IR`. Set it again in automations and scenes.
+- The two "include in Scenes" options are removed. They only wrote a log line.
+
+Release scope:
+- Rebuild device support from the official device specification v2.32: 127 static models, plus dynamic recognition of ZigBee models.
+- Add `V_SI` (Gateway Status Indicator, per official DEFED Local Web PDF §2.5 p.15-16) with on-demand diagnostic entities for reported IOs.
+- Add the Local Web API as a third connection type (HTTP `8008` with TCP `8083` push), next to cloud OpenAPI and local TCP `8888`.
+- Add 8 platforms, for 15 in total: `alarm_control_panel`, `button`, `event`, `lock`, `number`, `scene`, `select` and `siren`.
+- Provide 60 actions for devices, IR remotes, ZigBee, LifeSmart automations, security and door locks. The connection type decides which ones are available.
+- Keep retrying after a dropped connection, do a full sync on recovery, and ask for a new sign-in when credentials are rejected.
+- Keep hubs separate: updates are isolated per config entry, and devices are matched by both `agt` and `me`.
+- Mask passwords and tokens in logs and diagnostics.
+- Closes #127, #87, #85 and #84.
+- Refs #142, #141, #137, #136, #124, #121, #119, #118, #117, #101, #100, #99, #91, #90, #86 and #81. These still need confirmation on real hardware or more work.
+- No custom release asset is uploaded for this release; HACS should use the repository/source archive mode.
+
+Validation notes:
+- CI run `51983681766` on commit `88fc48d`: 14,612 passed and 0 failed on both Home Assistant 2026.8.0 and 2026.10.4 with Python 3.14.
+- Verified on production hardware: one hub and one `SL_LK_YL_V1` door lock. All other models and connection types have not been verified on real hardware yet.
+
 ## v2026.05.4 - Local mode numeric enum fix
 
 Release scope:

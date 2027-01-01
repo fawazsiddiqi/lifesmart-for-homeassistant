@@ -1,0 +1,1 @@
+"""LifeSmart core package."""
