@@ -209,11 +209,35 @@ All 162 documented device models (125 static + 37 SUBLIME CoTP `V_COTP`):
 - Codes with a version suffix use the base model unless they are listed separately. For example, `SL_LK_YL_V1` is listed as SL_LK_YL.
 - ZigBee models are recognized dynamically by the official naming rules, so they are not listed here.
 - SUBLIME CoTP components (`V_COTP`, 37 official `modelKey` entries under `SL_COLW`) are recognized dynamically from their reported `L`/`O`/`WW` IO ports and `modelKey` attribute.
-- Door locks appear as sensors and binary sensors, not as lock entities. Remote unlocking is an action on Local Web connections.
+- Door locks appear as sensors and binary sensors. This fork also adds a `lock` entity for locks the hub can open: see [Door locks](#door-locks-fork-addition).
 
 For the full definitions, see the [device specifications](https://github.com/MapleEve/lifesmart-for-homeassistant/tree/main/custom_components/lifesmart_iot/core/config/specs).
 
 ---
+
+### Door locks (fork addition)
+
+A lock with an unlock automation (AI) linked to its `P1` IO also gets a `lock` entity:
+
+- **State** comes from the lock's real-time `EVTLO` reports.
+- **Unlock** runs that automation, which the LifeSmart app creates for remote unlocking. Locks without one get no `lock` entity.
+- **Lock** isn't supported. These locks relock themselves, and LifeSmart has no remote lock command.
+- Extra binary sensors: **Doorbell** (`EVTBELL`, on for 5 s per ring), and **Duress**, **Tamper** and **Intrusion** alarms (bits 1, 2 and 8 of `ALM`).
+
+Developed for a C200 (`SL_LK_DJ`) on a **Local** connection.
+
+For Apple Home, expose the lock through HomeKit Bridge in accessory mode, and link the doorbell:
+
+```yaml
+homekit:
+  - name: Front Door Lock
+    mode: accessory
+    filter:
+      include_entities: [lock.front_door]
+    entity_config:
+      lock.front_door:
+        linked_doorbell_sensor: binary_sensor.front_door_doorbell
+```
 
 ## Compatibility & Testing
 
